@@ -1,0 +1,15 @@
+{
+  "name": "SIA API Workflow Kit",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+  },
+  "forwardPorts": [8765, 8766, 8767],
+  "onCreateCommand": "python3 --version && node --version",
+  "postStartCommand": "python3 start.py --status || true",
+  "customizations": {
+    "vscode": {
+      "extensions": ["Postman.postman-for-vscode"]
+    }
+  }
+}

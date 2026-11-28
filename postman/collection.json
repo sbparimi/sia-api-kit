@@ -1,0 +1,55 @@
+{
+ "info": {
+  "name": "Library Loans Data-Driven",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "Reset lab data",
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/lab/reset"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('reset ok',()=>pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Create loan",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{baseUrl}}/loans",
+    "body": {
+     "mode": "raw",
+     "raw": "{{requestBody}}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test(pm.iterationData.get('scenarioId')+' status',()=>pm.response.to.have.status(Number(pm.iterationData.get('expectedStatus'))));",
+       "const c=pm.iterationData.get('expectedErrorCode');const j=pm.response.json();",
+       "if(c){pm.test('error code '+c,()=>pm.expect(j.error.code).to.eql(c));}",
+       "else{pm.test('loan fields',()=>{pm.expect(j.status).to.eql(pm.iterationData.get('expectedLoanStatus'));pm.expect(j.dueAt).to.eql(pm.iterationData.get('expectedDueAt'));});}"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

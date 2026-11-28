@@ -1,0 +1,461 @@
+openapi: 3.0.3
+info:
+  title: SIA Library API - reviewed
+  version: 1.1.0
+  description: 'Instructor-authored synthetic training contract. Loopback only, no
+    authentication or persistence. Fixed training clock: 2026-01-01. Rejections must
+    preserve state. See the project brief for validation precedence and lifecycle
+    rules.'
+servers:
+- url: http://127.0.0.1:8765
+  description: Local training service only
+security: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Confirm training service and contract
+      tags:
+      - Lab
+      responses:
+        '200':
+          description: Confirm training service and contract
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /lab/reset:
+    post:
+      operationId: resetLab
+      summary: Replace all lab state with the synthetic seed state
+      tags:
+      - Lab
+      responses:
+        '200':
+          description: Replace all lab state with the synthetic seed state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reset'
+  /users:
+    get:
+      operationId: listUsers
+      summary: List synthetic members
+      tags:
+      - Users
+      responses:
+        '200':
+          description: List synthetic members
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserList'
+  /users/{memberId}:
+    get:
+      operationId: getUser
+      summary: Read membership and active loan count
+      tags:
+      - Users
+      responses:
+        '200':
+          description: Read membership and active loan count
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: MEMBER_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                MEMBER_NOT_FOUND:
+                  value:
+                    error:
+                      code: MEMBER_NOT_FOUND
+      parameters:
+      - name: memberId
+        in: path
+        required: true
+        schema:
+          type: string
+        example: member-101
+  /books:
+    get:
+      operationId: listBooks
+      summary: List book copies and current availability
+      tags:
+      - Books
+      responses:
+        '200':
+          description: List book copies and current availability
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookList'
+  /books/{bookId}:
+    get:
+      operationId: getBook
+      summary: Read one book copy
+      tags:
+      - Books
+      responses:
+        '200':
+          description: Read one book copy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '404':
+          description: BOOK_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                BOOK_NOT_FOUND:
+                  value:
+                    error:
+                      code: BOOK_NOT_FOUND
+      parameters:
+      - name: bookId
+        in: path
+        required: true
+        schema:
+          type: string
+        example: book-201
+  /loans:
+    get:
+      operationId: listLoans
+      summary: List active and returned loan history
+      tags:
+      - Loans
+      responses:
+        '200':
+          description: List active and returned loan history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanList'
+    post:
+      operationId: createLoan
+      summary: Borrow an available copy for an eligible member
+      tags:
+      - Loans
+      responses:
+        '201':
+          description: Borrow an available copy for an eligible member
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Loan'
+        '400':
+          description: INVALID_JSON; INVALID_JSON_OBJECT; INVALID_LOAN_DAYS; INVALID_IDENTIFIER
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                INVALID_JSON:
+                  value:
+                    error:
+                      code: INVALID_JSON
+                INVALID_JSON_OBJECT:
+                  value:
+                    error:
+                      code: INVALID_JSON_OBJECT
+                INVALID_LOAN_DAYS:
+                  value:
+                    error:
+                      code: INVALID_LOAN_DAYS
+                INVALID_IDENTIFIER:
+                  value:
+                    error:
+                      code: INVALID_IDENTIFIER
+        '403':
+          description: MEMBER_INACTIVE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                MEMBER_INACTIVE:
+                  value:
+                    error:
+                      code: MEMBER_INACTIVE
+        '404':
+          description: MEMBER_NOT_FOUND; BOOK_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                MEMBER_NOT_FOUND:
+                  value:
+                    error:
+                      code: MEMBER_NOT_FOUND
+                BOOK_NOT_FOUND:
+                  value:
+                    error:
+                      code: BOOK_NOT_FOUND
+        '409':
+          description: BOOK_UNAVAILABLE; MEMBER_LOAN_LIMIT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                BOOK_UNAVAILABLE:
+                  value:
+                    error:
+                      code: BOOK_UNAVAILABLE
+                MEMBER_LOAN_LIMIT:
+                  value:
+                    error:
+                      code: MEMBER_LOAN_LIMIT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BorrowInput'
+            example:
+              memberId: member-101
+              bookId: book-201
+              days: 14
+  /loans/{loanId}:
+    get:
+      operationId: getLoan
+      summary: Read one loan
+      tags:
+      - Loans
+      responses:
+        '200':
+          description: Read one loan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Loan'
+        '404':
+          description: LOAN_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                LOAN_NOT_FOUND:
+                  value:
+                    error:
+                      code: LOAN_NOT_FOUND
+      parameters:
+      - name: loanId
+        in: path
+        required: true
+        schema:
+          type: string
+        example: loan-0001
+  /loans/{loanId}/return:
+    post:
+      operationId: returnLoan
+      summary: Return a loan, preserving history and restoring book/member state
+      tags:
+      - Loans
+      responses:
+        '200':
+          description: Return a loan, preserving history and restoring book/member
+            state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Loan'
+        '404':
+          description: LOAN_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                LOAN_NOT_FOUND:
+                  value:
+                    error:
+                      code: LOAN_NOT_FOUND
+        '409':
+          description: LOAN_ALREADY_RETURNED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                LOAN_ALREADY_RETURNED:
+                  value:
+                    error:
+                      code: LOAN_ALREADY_RETURNED
+      parameters:
+      - name: loanId
+        in: path
+        required: true
+        schema:
+          type: string
+        example: loan-0001
+components:
+  schemas:
+    Health:
+      type: object
+      required:
+      - status
+      - service
+      - contractVersion
+      - clock
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+        service:
+          type: string
+        contractVersion:
+          type: string
+          enum:
+          - 1.1.0
+        clock:
+          type: string
+          format: date-time
+    Reset:
+      type: object
+      required:
+      - status
+      - contractVersion
+      properties:
+        status:
+          type: string
+          enum:
+          - reset
+        contractVersion:
+          type: string
+          enum:
+          - 1.1.0
+    User:
+      type: object
+      required:
+      - memberId
+      - status
+      - activeLoans
+      properties:
+        memberId:
+          type: string
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        activeLoans:
+          type: integer
+          minimum: 0
+    Book:
+      type: object
+      required:
+      - bookId
+      - title
+      - available
+      properties:
+        bookId:
+          type: string
+        title:
+          type: string
+        available:
+          type: boolean
+    Loan:
+      type: object
+      required:
+      - loanId
+      - memberId
+      - bookId
+      - days
+      - status
+      - borrowedAt
+      - dueAt
+      - returnedAt
+      properties:
+        loanId:
+          type: string
+        memberId:
+          type: string
+        bookId:
+          type: string
+        days:
+          type: integer
+          minimum: 1
+          maximum: 28
+        status:
+          type: string
+          enum:
+          - active
+          - returned
+        borrowedAt:
+          type: string
+          format: date-time
+        dueAt:
+          type: string
+          format: date-time
+        returnedAt:
+          type: string
+          format: date-time
+          nullable: true
+    BorrowInput:
+      type: object
+      required:
+      - memberId
+      - bookId
+      - days
+      properties:
+        memberId:
+          type: string
+          example: member-101
+        bookId:
+          type: string
+          example: book-201
+        days:
+          type: integer
+          minimum: 1
+          maximum: 28
+          example: 14
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          properties:
+            code:
+              type: string
+    UserList:
+      type: object
+      required:
+      - users
+      properties:
+        users:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+    BookList:
+      type: object
+      required:
+      - books
+      properties:
+        books:
+          type: array
+          items:
+            $ref: '#/components/schemas/Book'
+    LoanList:
+      type: object
+      required:
+      - loans
+      properties:
+        loans:
+          type: array
+          items:
+            $ref: '#/components/schemas/Loan'

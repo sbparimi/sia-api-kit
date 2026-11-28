@@ -1,0 +1,302 @@
+[
+ {
+  "scenarioId": "LB-01",
+  "category": "positive",
+  "justification": "Standard 14-day loan for an active member",
+  "requestBody": "{\"memberId\": \"member-101\", \"bookId\": \"book-201\", \"days\": 14}",
+  "expectedStatus": 201,
+  "expectedErrorCode": "",
+  "expectedLoanStatus": "active",
+  "expectedDueAt": "2026-01-15T00:00:00Z"
+ },
+ {
+  "scenarioId": "LB-02",
+  "category": "boundary",
+  "justification": "Minimum loan length of 1 day is allowed",
+  "requestBody": "{\"memberId\": \"member-101\", \"bookId\": \"book-201\", \"days\": 1}",
+  "expectedStatus": 201,
+  "expectedErrorCode": "",
+  "expectedLoanStatus": "active",
+  "expectedDueAt": "2026-01-02T00:00:00Z"
+ },
+ {
+  "scenarioId": "LB-03",
+  "category": "boundary",
+  "justification": "Maximum loan length of 28 days is allowed",
+  "requestBody": "{\"memberId\": \"member-101\", \"bookId\": \"book-201\", \"days\": 28}",
+  "expectedStatus": 201,
+  "expectedErrorCode": "",
+  "expectedLoanStatus": "active",
+  "expectedDueAt": "2026-01-29T00:00:00Z"
+ },
+ {
+  "scenarioId": "LB-04",
+  "category": "positive",
+  "justification": "Member with existing loans can borrow another",
+  "requestBody": "{\"memberId\": \"member-103\", \"bookId\": \"book-301\", \"days\": 7}",
+  "expectedStatus": 201,
+  "expectedErrorCode": "",
+  "expectedLoanStatus": "active",
+  "expectedDueAt": "2026-01-08T00:00:00Z"
+ },
+ {
+  "scenarioId": "LB-05",
+  "category": "positive",
+  "justification": "Member with one loan borrows a free book",
+  "requestBody": "{\"memberId\": \"member-105\", \"bookId\": \"book-301\", \"days\": 21}",
+  "expectedStatus": 201,
+  "expectedErrorCode": "",
+  "expectedLoanStatus": "active",
+  "expectedDueAt": "2026-01-22T00:00:00Z"
+ },
+ {
+  "scenarioId": "LB-06",
+  "category": "positive",
+  "justification": "Second free book can also be borrowed",
+  "requestBody": "{\"memberId\": \"member-101\", \"bookId\": \"book-301\", \"days\": 2}",
+  "expectedStatus": 201,
+  "expectedErrorCode": "",
+  "expectedLoanStatus": "active",
+  "expectedDueAt": "2026-01-03T00:00:00Z"
+ },
+ {
+  "scenarioId": "LB-07",
+  "category": "boundary",
+  "justification": "0 days is just below the minimum",
+  "requestBody": "{\"memberId\": \"member-101\", \"bookId\": \"book-201\", \"days\": 0}",
+  "expectedStatus": 400,
+  "expectedErrorCode": "INVALID_LOAN_DAYS",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-08",
+  "category": "boundary",
+  "justification": "29 days is just above the maximum",
+  "requestBody": "{\"memberId\": \"member-101\", \"bookId\": \"book-201\", \"days\": 29}",
+  "expectedStatus": 400,
+  "expectedErrorCode": "INVALID_LOAN_DAYS",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-09",
+  "category": "negative",
+  "justification": "Negative days must be rejected",
+  "requestBody": "{\"memberId\": \"member-101\", \"bookId\": \"book-201\", \"days\": -1}",
+  "expectedStatus": 400,
+  "expectedErrorCode": "INVALID_LOAN_DAYS",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-10",
+  "category": "negative",
+  "justification": "Days sent as text is not an integer",
+  "requestBody": "{\"memberId\": \"member-101\", \"bookId\": \"book-201\", \"days\": \"14\"}",
+  "expectedStatus": 400,
+  "expectedErrorCode": "INVALID_LOAN_DAYS",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-11",
+  "category": "negative",
+  "justification": "Fractional days are not an integer",
+  "requestBody": "{\"memberId\": \"member-101\", \"bookId\": \"book-201\", \"days\": 14.5}",
+  "expectedStatus": 400,
+  "expectedErrorCode": "INVALID_LOAN_DAYS",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-12",
+  "category": "negative",
+  "justification": "Missing days (null) must be rejected",
+  "requestBody": "{\"memberId\": \"member-101\", \"bookId\": \"book-201\", \"days\": null}",
+  "expectedStatus": 400,
+  "expectedErrorCode": "INVALID_LOAN_DAYS",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-13",
+  "category": "negative",
+  "justification": "Unknown member id",
+  "requestBody": "{\"memberId\": \"member-999\", \"bookId\": \"book-201\", \"days\": 14}",
+  "expectedStatus": 404,
+  "expectedErrorCode": "MEMBER_NOT_FOUND",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-14",
+  "category": "negative",
+  "justification": "Unknown book id",
+  "requestBody": "{\"memberId\": \"member-101\", \"bookId\": \"book-999\", \"days\": 14}",
+  "expectedStatus": 404,
+  "expectedErrorCode": "BOOK_NOT_FOUND",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-15",
+  "category": "negative",
+  "justification": "Inactive member may not borrow",
+  "requestBody": "{\"memberId\": \"member-102\", \"bookId\": \"book-201\", \"days\": 14}",
+  "expectedStatus": 403,
+  "expectedErrorCode": "MEMBER_INACTIVE",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-16",
+  "category": "negative",
+  "justification": "Numeric member id is the wrong type",
+  "requestBody": "{\"memberId\": 101, \"bookId\": \"book-201\", \"days\": 14}",
+  "expectedStatus": 400,
+  "expectedErrorCode": "INVALID_IDENTIFIER",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-17",
+  "category": "negative",
+  "justification": "Null book id is the wrong type",
+  "requestBody": "{\"memberId\": \"member-101\", \"bookId\": null, \"days\": 14}",
+  "expectedStatus": 400,
+  "expectedErrorCode": "INVALID_IDENTIFIER",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-18",
+  "category": "negative",
+  "justification": "Empty member id does not exist",
+  "requestBody": "{\"memberId\": \"\", \"bookId\": \"book-201\", \"days\": 14}",
+  "expectedStatus": 404,
+  "expectedErrorCode": "MEMBER_NOT_FOUND",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-19",
+  "category": "negative",
+  "justification": "Member ids are case sensitive",
+  "requestBody": "{\"memberId\": \"MEMBER-101\", \"bookId\": \"book-201\", \"days\": 14}",
+  "expectedStatus": 404,
+  "expectedErrorCode": "MEMBER_NOT_FOUND",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-20",
+  "category": "negative",
+  "justification": "Book already on loan (seed loan)",
+  "requestBody": "{\"memberId\": \"member-101\", \"bookId\": \"book-302\", \"days\": 14}",
+  "expectedStatus": 409,
+  "expectedErrorCode": "BOOK_UNAVAILABLE",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-21",
+  "category": "negative",
+  "justification": "Book on loan to another member",
+  "requestBody": "{\"memberId\": \"member-101\", \"bookId\": \"book-202\", \"days\": 14}",
+  "expectedStatus": 409,
+  "expectedErrorCode": "BOOK_UNAVAILABLE",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-22",
+  "category": "boundary",
+  "justification": "Member at the 5-loan limit cannot borrow a sixth",
+  "requestBody": "{\"memberId\": \"member-104\", \"bookId\": \"book-201\", \"days\": 14}",
+  "expectedStatus": 409,
+  "expectedErrorCode": "MEMBER_LOAN_LIMIT",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-23",
+  "category": "negative",
+  "justification": "Bad days and unknown member: days is checked first (implementation-defined)",
+  "requestBody": "{\"memberId\": \"member-999\", \"bookId\": \"book-201\", \"days\": 0}",
+  "expectedStatus": 400,
+  "expectedErrorCode": "INVALID_LOAN_DAYS",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-24",
+  "category": "negative",
+  "justification": "Inactive member and unavailable book: member check first (implementation-defined)",
+  "requestBody": "{\"memberId\": \"member-102\", \"bookId\": \"book-302\", \"days\": 14}",
+  "expectedStatus": 403,
+  "expectedErrorCode": "MEMBER_INACTIVE",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-25",
+  "category": "negative",
+  "justification": "Unavailable book and member at limit: book check first (implementation-defined)",
+  "requestBody": "{\"memberId\": \"member-104\", \"bookId\": \"book-305\", \"days\": 14}",
+  "expectedStatus": 409,
+  "expectedErrorCode": "BOOK_UNAVAILABLE",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-26",
+  "category": "boundary",
+  "justification": "Unknown member and unknown book: member reported first (implementation-defined)",
+  "requestBody": "{\"memberId\": \"member-999\", \"bookId\": \"book-999\", \"days\": 14}",
+  "expectedStatus": 404,
+  "expectedErrorCode": "MEMBER_NOT_FOUND",
+  "expectedLoanStatus": "",
+  "expectedDueAt": ""
+ },
+ {
+  "scenarioId": "LB-27",
+  "category": "positive",
+  "justification": "Active member 105 borrows a 3-day loan",
+  "requestBody": "{\"memberId\": \"member-105\", \"bookId\": \"book-201\", \"days\": 3}",
+  "expectedStatus": 201,
+  "expectedErrorCode": "",
+  "expectedLoanStatus": "active",
+  "expectedDueAt": "2026-01-04T00:00:00Z"
+ },
+ {
+  "scenarioId": "LB-28",
+  "category": "boundary",
+  "justification": "Mid range 15 days",
+  "requestBody": "{\"memberId\": \"member-103\", \"bookId\": \"book-201\", \"days\": 15}",
+  "expectedStatus": 201,
+  "expectedErrorCode": "",
+  "expectedLoanStatus": "active",
+  "expectedDueAt": "2026-01-16T00:00:00Z"
+ },
+ {
+  "scenarioId": "LB-29",
+  "category": "boundary",
+  "justification": "Boundary 27 days (just inside)",
+  "requestBody": "{\"memberId\": \"member-101\", \"bookId\": \"book-301\", \"days\": 27}",
+  "expectedStatus": 201,
+  "expectedErrorCode": "",
+  "expectedLoanStatus": "active",
+  "expectedDueAt": "2026-01-28T00:00:00Z"
+ },
+ {
+  "scenarioId": "LB-30",
+  "category": "boundary",
+  "justification": "Boundary 2 days (just inside)",
+  "requestBody": "{\"memberId\": \"member-105\", \"bookId\": \"book-301\", \"days\": 2}",
+  "expectedStatus": 201,
+  "expectedErrorCode": "",
+  "expectedLoanStatus": "active",
+  "expectedDueAt": "2026-01-03T00:00:00Z"
+ }
+]
