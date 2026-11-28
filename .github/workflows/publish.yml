@@ -1,9 +1,8 @@
 name: Build and publish image
 
 on:
-  push:
-    branches: [main]
-    tags: ["v*"]
+  # Manual trigger only: the image build/publish runs when Suresh starts it
+  # from the Actions tab, not on push.
   workflow_dispatch:
 
 env:
